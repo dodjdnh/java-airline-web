@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" href="/favicon.ico">
+    <title>航班查询 - 航空公司票务管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div class="container">
+    <h4 class="mb-3">航班查询</h4>
+    <form class="row g-2 mb-4" method="get" action="/">
+        <div class="col-md-3">
+            <input type="text" name="origin" class="form-control" placeholder="出发城市（如：上海）" th:value="${origin}">
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="destination" class="form-control" placeholder="到达城市（如：北京）" th:value="${destination}">
+        </div>
+        <div class="col-md-3">
+            <input type="date" name="departDate" class="form-control" th:value="${departDate}">
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">查询航班</button>
+            <a href="/" class="btn btn-outline-secondary">重置</a>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+        <tr>
+            <th>航班号</th>
+            <th>航线</th>
+            <th>起飞时间</th>
+            <th>到达时间</th>
+            <th>经济舱 (票价/余票)</th>
+            <th>商务舱 (票价/余票)</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${flights}">
+            <td th:text="${f.flightNo}"></td>
+            <td th:text="${f.origin + ' → ' + f.destination}"></td>
+            <td th:text="${#temporals.format(f.departTime, 'yyyy-MM-dd HH:mm')}"></td>
+            <td th:text="${#temporals.format(f.arriveTime, 'yyyy-MM-dd HH:mm')}"></td>
+            <td th:text="${'¥' + f.ecoPrice + ' / ' + f.ecoSeats + '张'}"></td>
+            <td th:text="${'¥' + f.busPrice + ' / ' + f.busSeats + '张'}"></td>
+            <td th:text="${f.status}"></td>
+            <td>
+                <a th:if="${f.status != 'CANCELLED'}" th:href="@{'/orders/book/' + ${f.id}}"
+                   class="btn btn-sm btn-success">订票</a>
+                <span th:if="${f.status == 'CANCELLED'}" class="text-muted">已取消</span>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(flights)}">
+            <td colspan="8" class="text-center text-muted">暂无符合条件的航班</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
